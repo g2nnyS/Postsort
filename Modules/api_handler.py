@@ -9,13 +9,17 @@ class OpenAIHandler:
     def __init__(self, config):
         # 配置日志
         logging.getLogger("httpx").setLevel(logging.WARNING)
-        self.api_key = config["api"]["api_key"]
-        self.base_url = config["api"]["base_url"]
+        self.api_key = config["api"].get("api_key", "")
+        self.base_url = config["api"].get("base_url", "")
         self.model = config["api"]["model"]
         self.proxy = config["proxy"]["url"] if config["proxy"]["status"] else None
         self.system_prompt = str(config["api"]["system_prompt"]).strip()
+
+        if not self.api_key:
+            raise ValueError("未设置 API Key，请在配置文件中设置 api.api_key（可使用 ${AI_API_KEY}）")
         openai.api_key = self.api_key
-        openai.base_url = self.base_url
+        if self.base_url:
+            openai.base_url = self.base_url
         self.conversation_history = [{"role": "system", "content": self.system_prompt}]
 
         if self.proxy:

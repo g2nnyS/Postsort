@@ -1,3 +1,10 @@
+'''
+Author: g2nnyS XianYuPigeon@outlook.com
+Date: 2026-04-08 23:05:03
+LastEditors: g2nnyS XianYuPigeon@outlook.com
+LastEditTime: 2026-04-09 13:13:01
+FilePath: /Postsort/Modules/response_handler.py
+'''
 import logging
 from typing import List
 

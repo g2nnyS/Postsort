@@ -8,15 +8,16 @@ logging:
   level: "WARNING"
 database:
   host: "localhost"
-  port: 3306
+  port: 5432
   user: "postsort"
   password: "postsort"
   name: "postsort"
 rss:
   url: "https://rss.nodeseek.com/"
 api:
-  api_key: ""
-  base_url: ""
+  # 通过 YAML 引用环境变量
+  api_key: "${AI_API_KEY}"
+  base_url: "${AI_BASE_URL}"
   model: "gpt-4o-mini"
   system_prompt: >-
     你是一个精确的分类助手。你的任务是将帖子分类为以下类别之一：

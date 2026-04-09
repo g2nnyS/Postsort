@@ -21,7 +21,7 @@ Postsort 是一个智能论坛帖子分类系统后端，它可以：
 在开始前,请确保你的环境已安装:
 
 - Python 3.12
-- MySQL(或MariaDB)
+- PostgreSQL
 
 **强烈建议**:使用虚拟环境运行
 
@@ -33,9 +33,26 @@ pip install -r requirements.txt
 ```
 修改配置文件 config.yml，设置：
 - 数据库连接信息
-- 任意大语言模型服务的API密钥,地址以及模型名称
+- 任意大语言模型服务的模型名称
 - RSS源地址
 - 服务器配置(如端口)
+
+建议通过环境变量提供 API 配置：
+
+```sh
+export AI_API_KEY="你的 API Key"
+export AI_BASE_URL="https://你的网关地址/v1"
+```
+
+并在 config.yml 中这样写：
+
+```yaml
+api:
+	api_key: "${AI_API_KEY}"
+	base_url: "${AI_BASE_URL}"
+```
+
+程序会先加载 YAML，再解析其中的 `${...}` 环境变量引用。
 
 随后启动服务:
 ```sh

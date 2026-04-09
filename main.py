@@ -1,3 +1,10 @@
+'''
+Author: g2nnyS XianYuPigeon@outlook.com
+Date: 2026-04-08 23:05:03
+LastEditors: g2nnyS XianYuPigeon@outlook.com
+LastEditTime: 2026-04-08 23:10:50
+FilePath: /Postsort/main.py
+'''
 # -*- coding: UTF-8 -*-
 import uvicorn
 import pymysql

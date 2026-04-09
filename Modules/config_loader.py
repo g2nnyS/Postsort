@@ -1,6 +1,28 @@
 # -*- coding: UTF-8 -*-
+import os
+import re
 import yaml
 import textwrap
+
+
+def _expand_env_in_string(value):
+    pattern = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+
+    def replace(match):
+        var_name = match.group(1)
+        return os.getenv(var_name, "")
+
+    return pattern.sub(replace, value)
+
+
+def _expand_env(value):
+    if isinstance(value, dict):
+        return {k: _expand_env(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_expand_env(v) for v in value]
+    if isinstance(value, str):
+        return _expand_env_in_string(value)
+    return value
 
 class ConfigLoader:
     def __init__(self, config_path="config.yml"):
@@ -10,7 +32,8 @@ class ConfigLoader:
     def load_config(self):
         try:
             with open(self.config_path, "r", encoding="utf-8") as file:
-                return yaml.safe_load(file)
+                raw = yaml.safe_load(file)
+                return _expand_env(raw)
         except FileNotFoundError:
             print(f"找不到配置文件: {self.config_path}")
             return None
