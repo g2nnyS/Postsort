@@ -2,19 +2,19 @@
 Author: g2nnyS XianYuPigeon@outlook.com
 Date: 2026-04-08 23:05:03
 LastEditors: g2nnyS XianYuPigeon@outlook.com
-LastEditTime: 2026-04-08 23:10:50
+LastEditTime: 2026-04-14 13:38:04
 FilePath: /Postsort/main.py
 '''
 # -*- coding: UTF-8 -*-
 import uvicorn
-import pymysql
 import threading
 import logging
 from fastapi import FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import List
+from sqlalchemy import text
 from Modules.config_loader import ConfigLoader
+from Modules.db_handler import create_connection_pool
 from Modules.filter import start_fetching
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -35,6 +35,14 @@ app.add_middleware(
 )
 
 config = config_loader.config
+if not config:
+    raise ValueError("配置文件为空")
+if "database" not in config:
+    raise ValueError("配置文件缺少 database 配置")
+if "server" not in config:
+    raise ValueError("配置文件缺少 server 配置")
+
+engine = create_connection_pool(config["database"])
 
 class Post(BaseModel):
     id: int
@@ -51,18 +59,11 @@ def read_root():
 @app.get("/posts", response_model=List[Post])
 def get_posts():
     try:
-        db_config = config["database"]
-        conn = pymysql.connect(
-            host=db_config["host"],
-            port=db_config["port"],
-            user=db_config["user"],
-            password=db_config["password"],
-            database=db_config["name"]
-        )
-        cursor = conn.cursor()
-        cursor.execute('SELECT title, description, published, link, tag FROM posts ORDER BY published DESC')
-        rows = cursor.fetchall()
-        conn.close()
+        with engine.connect() as conn:
+            result = conn.execute(
+                text("SELECT title, description, published, link, tag FROM posts ORDER BY published DESC")
+            )
+            rows = result.fetchall()
 
         # 给查询结果添加行号作为 id
         return [
@@ -82,7 +83,7 @@ def get_posts():
 
 if __name__ == "__main__":
     # 配置日志
-    log_level = config["logging"]["level"]
+    log_level = config.get("logging", {}).get("level", "WARNING")
     logging.basicConfig(
         level=getattr(logging, log_level),
         format='%(asctime)s - %(levelname)s - %(message)s'

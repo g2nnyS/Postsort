@@ -3,6 +3,7 @@ import os
 import re
 import yaml
 import textwrap
+from typing import Any, Dict, Optional
 
 
 def _expand_env_in_string(value):
@@ -27,13 +28,14 @@ def _expand_env(value):
 class ConfigLoader:
     def __init__(self, config_path="config.yml"):
         self.config_path = config_path
-        self.config = self.load_config()
+        self.config: Optional[Dict[str, Any]] = self.load_config()
 
-    def load_config(self):
+    def load_config(self) -> Optional[Dict[str, Any]]:
         try:
             with open(self.config_path, "r", encoding="utf-8") as file:
                 raw = yaml.safe_load(file)
-                return _expand_env(raw)
+                expanded = _expand_env(raw)
+                return expanded if isinstance(expanded, dict) else None
         except FileNotFoundError:
             print(f"找不到配置文件: {self.config_path}")
             return None

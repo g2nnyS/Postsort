@@ -1,0 +1,19 @@
+version: 1.0
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - AI_API_KEY=${AI_API_KEY}
+      - AI_BASE_URL=${AI_BASE_URL}
+    volumes:
+      - .:/app
+    command: uvicorn main:app --host
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./web:/app
+    command: npm start

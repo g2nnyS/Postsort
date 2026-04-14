@@ -82,9 +82,9 @@ def insert_post(title, description, published, link, tag):
         raise ValueError("配置文件验证失败")
 
     config = config_loader.config
-    if not config or "database" not in config:
+    if not isinstance(config, dict) or not config or "database" not in config:
         raise ValueError("配置文件中缺少 database 配置")
-    db_config = config["database"]
+    db_config = config.get("database")
 
     create_database_if_not_exists(db_config)
     engine = create_connection_pool(db_config)

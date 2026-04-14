@@ -14,7 +14,16 @@ def fetch_and_store_posts():
             raise ValueError("配置文件验证失败")
 
         config = config_loader.config
-        rss_url = config["rss"]["url"]
+        if config is None:
+            raise ValueError("配置加载失败")
+        if not isinstance(config, dict):
+            raise ValueError("配置格式错误，期望字典类型")
+        rss_config = config.get("rss", {})
+        if not isinstance(rss_config, dict):
+            rss_config = {}
+        rss_url = rss_config.get("url")
+        if not rss_url:
+            raise ValueError("RSS URL 未配置")
         openai_handler = OpenAIHandler(config)
         
         while True:

@@ -15,8 +15,8 @@ database:
 rss:
   url: "https://rss.nodeseek.com/"
 api:
-  api_key: ""
-  base_url: ""
+  api_key: "${AI_API_KEY}"
+  base_url: "${AI_BASE_URL}"
   model: "gpt-4o-mini"
   system_prompt: >-
     你是一个精确的分类助手。你的任务是将帖子分类为以下类别之一：
